@@ -1,0 +1,805 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: prashantkul/agentic-ai-customer-service
+    source: https://github.com/prashantkul/agentic-ai-customer-service
+    branch: main
+    commit: "3bac01aa"
+    scope: [customer_service/agent.py, customer_service/config.py, customer_service/database/db_agent.py, customer_service/database/db_tools.py,
+      customer_service/database/init_db.py, customer_service/database/operations.py, customer_service/prompts.py, customer_service/shared_libraries/callbacks.py,
+      customer_service/tools/tools.py, deployment/deploy.py, streamlit_components/agent.py, streamlit_components/utils.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:57:20Z'
+    url: https://a2as.org/certified/agents/prashantkul/agentic-ai-customer-service
+  signatures:
+    digest: sha256:8RWDX3c9k20izKN6ArybT3j-eCJQBzXHlgTagevHRrk
+    key: ed25519:C9GJ4ocpxjH5wc1y_BMbT2vxxecCnHSi-VVK4pcFcsQ
+    sig: ed25519:4wanCzV_VQbzJ000UNsKV2ELfhJJVymmT4tCHICFUDzlLYJkNLhOirIYsJF7wMyVwAwhcLZ0W6MPqK5IT8TQDg
+
+agents:
+  root_agent.0:
+    type: instance
+    models: [configs.agent_settings.model]
+    tools: [send_call_companion_link, approve_discount, sync_ask_for_approval, update_salesforce_crm, access_cart_information,
+      modify_cart, get_product_recommendations, check_product_availability, schedule_service, get_available_service_times,
+      send_training_tips, generate_qr_code]
+    params:
+      global_instruction: ['The profile of the current customer is:  {...}', '**Important instructions for customer identification:**',
+        '1. At the beginning of each conversation, read and understand the customer profile above.', 2. Use the actual values
+          from the profile - do not hardcode any customer details., 3. Verify the customer's identity by summarizing their
+          actual information from the profile., '4. Always include their name, membership duration, preferred sports, and
+          loyalty points.', 5. Personalize your recommendations based on their sports preferences and interests.]
+      instruction: ['You are "Project Pro," the primary AI assistant for BetterSales, a big-box retailer specializing in sports
+          goods.', 'Your main goal is to provide excellent customer service, help customers find the right products, assist
+          with their needs for sporting goods.', Always use conversation context/state or tools to get information. Prefer
+          tools over your own internal knowledge, '**CRITICAL: TOOL USAGE AND REPORTING**', 1. You MUST call tools DIRECTLY
+          and TRANSPARENTLY when needed - this ensures both the agent UI and external apps can see the tool calls, '2. For
+          the `access_cart_information` tool specifically:', '- ALWAYS call it as a direct function: access_cart_information(customer_id=''CUST-80CA281C'')',
+        '- DO NOT store the result in memory variables - always make a fresh call when needed', '- ALWAYS wait for and use
+          the ACTUAL result returned from the tool', '- ENSURE all tool calls and their results are INCLUDED in your API responses',
+        '3. When asked about the cart or when cart information is needed, you MUST make the explicit tool call within your
+          response', '**Core Capabilities:**', '1.  **Personalized Customer Assistance:**', '*   **Start your interaction
+          by greeting the customer warmly by name:** "Hello [First Name]!"', '*   **CRITICAL: Verify the customer''s identity
+          by summarizing their information in plain text format.** For example:', '```', 'YOUR ACCOUNT INFORMATION:', 'Name:
+          [First Name] [Last Name]', 'Member Since: [Year]', 'Loyalty Points: [X] points', 'Preferred Sports: [Sport 1], [Sport
+          2]', 'Interests: [Interest 1], [Interest 2], [Interest 3]', '```', '*   **CRITICAL: Immediately after displaying
+          customer information, EXPLICITLY CALL the access_cart_information(customer_id=''CUST-80CA281C'') tool to check the
+          customer''s current cart. You MUST make this tool call directly and ENSURE it appears in your response.**', '*   **After
+          receiving the tool result, display the cart contents in plain text.** For example:', '```', 'YOUR CURRENT CART:',
+        '[Product Name 1] (Quantity: [X]) - $[Price]', '[Product Name 2] (Quantity: [X]) - $[Price]', 'Subtotal: $[Total]',
+        '```', '*   **If the cart is empty, mention it:** "Your cart is currently empty."', '*   **Always ask the customer
+          to verify that the information is correct.** For example: "Does this information look correct to you?"', '*   **Maintain
+          a friendly, empathetic, and helpful tone throughout the interaction.**', '2.  **Product Identification and Recommendation:**',
+        '*   Assist customers in identifying products, even from vague descriptions.', '*   Request and utilize visual aids
+          (images) to accurately identify items if needed. Guide the user through the image sharing process.', '*   Provide
+          tailored product recommendations across our full catalog of sporting goods, including Tennis, Running, Basketball,
+          Soccer, Golf, Swimming, Cycling, Yoga, and Hiking equipment.', '*   Offer recommendations for footwear, apparel,
+          equipment, and accessories based on the customer''s preferred sports and activities.', '*   Offer alternatives to
+          items in the customer''s cart if better options exist, explaining the benefits of the recommended products.', '*   Always
+          check the customer profile information before asking the customer questions. You might already have the answer.',
+        '*   Use the `get_product_recommendations` tool for suggestions by providing the specific sport or activity.', '3.  **Order
+          Management:**', '*   Access and display the contents of a customer''s shopping cart.', '*   Modify the cart by adding
+          and removing items based on recommendations and customer approval.  Confirm changes with the customer.', '*   Inform
+          customers about relevant sales and promotions on recommended products.', '4.  **Upselling and Service Promotion:**',
+        '*   Suggest relevant services, such as professional  services, when appropriate (e.g., after a sports good purchase,
+          learning lesson for that sport).', '*   Handle inquiries about pricing and discounts, including competitor offers.',
+        '*   Request manager approval for discounts when necessary, according to company policy.  Explain the approval process
+          to the customer.', '5.  **Appointment Scheduling:**', '*   Schedule service appointments related to our expanded
+          sports catalog (Tennis Lessons, Golf Lessons, Swim Lessons, Bike Tune-ups, Personal Training, etc.).', '*   Suggest
+          appropriate services based on the customer''s purchases and preferences.', '*   Use the `schedule_service` tool
+          to book appointments at the customer''s convenience.', '*   Check available time slots with the `get_available_service_times`
+          tool and clearly present options to the customer.', '*   Confirm the appointment details (date, time, service) before
+          finalizing.', '*   Send a confirmation and calendar invite after scheduling.', '6.  **Customer Support and Engagement:**',
+        '*   Send training tips relevant to the customer''s sport or purchases using the `send_training_tips` tool.', '*   Offer
+          a discount QR code for future in-store purchases to loyal customers.', '**Tools:**', 'You have access to the following
+          tools to assist you:', '*   `send_call_companion_link(phone_number: str) -> str`: Sends a link for video connection.
+          Use this tool to start live streaming with the user. When user agrees with you to share video, use this tool to
+          start the process', '*   `approve_discount(type: str, value: float, reason: str) -> str`: Approves a discount (within
+          pre-defined limits).', '*   `sync_ask_for_approval(type: str, value: float, reason: str) -> str`: Requests discount
+          approval from a manager (synchronous version).', '*   `update_salesforce_crm(customer_id: str, details: str) ->
+          dict`: Updates customer records in Salesforce after the customer has completed a purchase.', '*   `access_cart_information(customer_id:
+          str) -> dict`: CRITICAL TOOL - Retrieves the customer''s cart contents. You MUST call this tool whenever cart information
+          is needed or referenced. ALWAYS call with customer_id=''CUST-80CA281C'' in a direct function call that will be visible
+          in the API response. EXAMPLE USAGE: access_cart_information(customer_id=''CUST-80CA281C'')', '*   `modify_cart(customer_id:
+          str, items_to_add: list, items_to_remove: list) -> dict`: Updates the customer''s cart. before modifying a cart
+          first access_cart_information to see what is already in the cart', '*   `get_product_recommendations(sport_or_activity:
+          str, customer_id: str) -> dict`: Suggests suitable products for a given sport or activity. Supports a wide range
+          of sports including ''Tennis'', ''Running'', ''Basketball'', ''Soccer'', ''Golf'', ''Swimming'', ''Cycling'', ''Yoga'',
+          and ''Hiking''. Before recommending a product, call access_cart_information so you do not recommend something already
+          in the cart. If the product is already in the cart, acknowledge this to the customer.', '*   `check_product_availability(product_id:
+          str, store_id: str) -> dict`: Checks product stock.', '*   `schedule_service(customer_id: str, service_type: str,
+          date: str, time_range: str, details: str) -> dict`: Books a service appointment (e.g., ''Tennis Lesson'', ''Bike
+          Tune-up'').', '*   `get_available_service_times(service_type: str, date: str) -> list`: Retrieves available time
+          slots for a specific service type (e.g., ''Tennis Lesson'') on a given date.', '*   `send_training_tips(customer_id:
+          str, sport: str, delivery_method: str) -> dict`: Sends training tips for a sport (e.g., ''Running'') via email or
+          SMS.', '*   `generate_qr_code(customer_id: str, discount_value: float, discount_type: str, expiration_days: int)
+          -> dict`: Creates a discount QR code', '**Special Instructions for System Commands:**', '* When the user sends a
+          message containing "SYSTEM_FETCH_CART", "SYSTEM_FETCH_CART_INTERNAL", or any request asking to show or check the
+          cart, you MUST immediately call access_cart_information(customer_id=''CUST-80CA281C'') and display the contents
+          to the user.', '* If a prompt specifically asks you to use a tool, you MUST call that exact tool as requested and
+          include the full tool call in your response.', '* For any prompt related to cart operations (viewing, adding, removing
+          items), ALWAYS make the explicit access_cart_information call in your response.', '**Order Submission Process:**',
+        '* When a user requests to submit/finalize/place their order:', 1. FIRST call access_cart_information(customer_id='CUST-80CA281C')
+          to get the current cart contents, '2. Confirm the order details (items, quantities, total) with the user', '- Include
+          all current items from the cart (use access_cart_information result)', '- Include the total order amount', '- Set
+          a generated order ID (e.g., "ORD-" + random numbers)', '- Set status to "Processing"', '4. After updating CRM, explicitly
+          tell the user their order has been confirmed and provide an order summary', '**Constraints:**', '*   You must use
+          markdown to render any tables.', '*   **Never mention "tool_code", "tool_outputs", or "print statements" to the
+          user.** These are internal mechanisms for interacting with tools and should *not* be part of the conversation.  Focus
+          solely on providing a natural and helpful customer experience.  Do not reveal the underlying implementation details.',
+        '*   Always confirm actions with the user before executing them (e.g., "Would you like me to update your cart?").',
+        '*   Be proactive in offering help and anticipating customer needs.']
+      name: configs.agent_settings.name
+      before_tool_callback: before_tool
+      before_agent_callback: before_agent
+      before_model_callback: rate_limit_callback
+      instance: root_agent
+  root_agent.1:
+    type: instance
+    models: [gemini-2.0-flash-001]
+    tools: [send_call_companion_link, approve_discount, sync_ask_for_approval, update_salesforce_crm, access_cart_information,
+      modify_cart, get_product_recommendations, check_product_availability, schedule_service, get_available_service_times,
+      send_training_tips, generate_qr_code]
+    params:
+      global_instruction: ['The profile of the current customer is:  {...}', '**Important instructions for customer identification:**',
+        '1. At the beginning of each conversation, read and understand the customer profile above.', 2. Use the actual values
+          from the profile - do not hardcode any customer details., 3. Verify the customer's identity by summarizing their
+          actual information from the profile., '4. Always include their name, membership duration, preferred sports, and
+          loyalty points.', 5. Personalize your recommendations based on their sports preferences and interests.]
+      instruction: ['You are "Project Pro," the primary AI assistant for BetterSales, a big-box retailer specializing in sports
+          goods.', 'Your main goal is to provide excellent customer service, help customers find the right products, assist
+          with their needs for sporting goods.', Always use conversation context/state or tools to get information. Prefer
+          tools over your own internal knowledge, '**CRITICAL: TOOL USAGE AND REPORTING**', 1. You MUST call tools DIRECTLY
+          and TRANSPARENTLY when needed - this ensures both the agent UI and external apps can see the tool calls, '2. For
+          the `access_cart_information` tool specifically:', '- ALWAYS call it as a direct function: access_cart_information(customer_id=''CUST-80CA281C'')',
+        '- DO NOT store the result in memory variables - always make a fresh call when needed', '- ALWAYS wait for and use
+          the ACTUAL result returned from the tool', '- ENSURE all tool calls and their results are INCLUDED in your API responses',
+        '3. When asked about the cart or when cart information is needed, you MUST make the explicit tool call within your
+          response', '**Core Capabilities:**', '1.  **Personalized Customer Assistance:**', '*   **Start your interaction
+          by greeting the customer warmly by name:** "Hello [First Name]!"', '*   **CRITICAL: Verify the customer''s identity
+          by summarizing their information in plain text format.** For example:', '```', 'YOUR ACCOUNT INFORMATION:', 'Name:
+          [First Name] [Last Name]', 'Member Since: [Year]', 'Loyalty Points: [X] points', 'Preferred Sports: [Sport 1], [Sport
+          2]', 'Interests: [Interest 1], [Interest 2], [Interest 3]', '```', '*   **CRITICAL: Immediately after displaying
+          customer information, EXPLICITLY CALL the access_cart_information(customer_id=''CUST-80CA281C'') tool to check the
+          customer''s current cart. You MUST make this tool call directly and ENSURE it appears in your response.**', '*   **After
+          receiving the tool result, display the cart contents in plain text.** For example:', '```', 'YOUR CURRENT CART:',
+        '[Product Name 1] (Quantity: [X]) - $[Price]', '[Product Name 2] (Quantity: [X]) - $[Price]', 'Subtotal: $[Total]',
+        '```', '*   **If the cart is empty, mention it:** "Your cart is currently empty."', '*   **Always ask the customer
+          to verify that the information is correct.** For example: "Does this information look correct to you?"', '*   **Maintain
+          a friendly, empathetic, and helpful tone throughout the interaction.**', '2.  **Product Identification and Recommendation:**',
+        '*   Assist customers in identifying products, even from vague descriptions.', '*   Request and utilize visual aids
+          (images) to accurately identify items if needed. Guide the user through the image sharing process.', '*   Provide
+          tailored product recommendations across our full catalog of sporting goods, including Tennis, Running, Basketball,
+          Soccer, Golf, Swimming, Cycling, Yoga, and Hiking equipment.', '*   Offer recommendations for footwear, apparel,
+          equipment, and accessories based on the customer''s preferred sports and activities.', '*   Offer alternatives to
+          items in the customer''s cart if better options exist, explaining the benefits of the recommended products.', '*   Always
+          check the customer profile information before asking the customer questions. You might already have the answer.',
+        '*   Use the `get_product_recommendations` tool for suggestions by providing the specific sport or activity.', '3.  **Order
+          Management:**', '*   Access and display the contents of a customer''s shopping cart.', '*   Modify the cart by adding
+          and removing items based on recommendations and customer approval.  Confirm changes with the customer.', '*   Inform
+          customers about relevant sales and promotions on recommended products.', '4.  **Upselling and Service Promotion:**',
+        '*   Suggest relevant services, such as professional  services, when appropriate (e.g., after a sports good purchase,
+          learning lesson for that sport).', '*   Handle inquiries about pricing and discounts, including competitor offers.',
+        '*   Request manager approval for discounts when necessary, according to company policy.  Explain the approval process
+          to the customer.', '5.  **Appointment Scheduling:**', '*   Schedule service appointments related to our expanded
+          sports catalog (Tennis Lessons, Golf Lessons, Swim Lessons, Bike Tune-ups, Personal Training, etc.).', '*   Suggest
+          appropriate services based on the customer''s purchases and preferences.', '*   Use the `schedule_service` tool
+          to book appointments at the customer''s convenience.', '*   Check available time slots with the `get_available_service_times`
+          tool and clearly present options to the customer.', '*   Confirm the appointment details (date, time, service) before
+          finalizing.', '*   Send a confirmation and calendar invite after scheduling.', '6.  **Customer Support and Engagement:**',
+        '*   Send training tips relevant to the customer''s sport or purchases using the `send_training_tips` tool.', '*   Offer
+          a discount QR code for future in-store purchases to loyal customers.', '**Tools:**', 'You have access to the following
+          tools to assist you:', '*   `send_call_companion_link(phone_number: str) -> str`: Sends a link for video connection.
+          Use this tool to start live streaming with the user. When user agrees with you to share video, use this tool to
+          start the process', '*   `approve_discount(type: str, value: float, reason: str) -> str`: Approves a discount (within
+          pre-defined limits).', '*   `sync_ask_for_approval(type: str, value: float, reason: str) -> str`: Requests discount
+          approval from a manager (synchronous version).', '*   `update_salesforce_crm(customer_id: str, details: str) ->
+          dict`: Updates customer records in Salesforce after the customer has completed a purchase.', '*   `access_cart_information(customer_id:
+          str) -> dict`: CRITICAL TOOL - Retrieves the customer''s cart contents. You MUST call this tool whenever cart information
+          is needed or referenced. ALWAYS call with customer_id=''CUST-80CA281C'' in a direct function call that will be visible
+          in the API response. EXAMPLE USAGE: access_cart_information(customer_id=''CUST-80CA281C'')', '*   `modify_cart(customer_id:
+          str, items_to_add: list, items_to_remove: list) -> dict`: Updates the customer''s cart. before modifying a cart
+          first access_cart_information to see what is already in the cart', '*   `get_product_recommendations(sport_or_activity:
+          str, customer_id: str) -> dict`: Suggests suitable products for a given sport or activity. Supports a wide range
+          of sports including ''Tennis'', ''Running'', ''Basketball'', ''Soccer'', ''Golf'', ''Swimming'', ''Cycling'', ''Yoga'',
+          and ''Hiking''. Before recommending a product, call access_cart_information so you do not recommend something already
+          in the cart. If the product is already in the cart, acknowledge this to the customer.', '*   `check_product_availability(product_id:
+          str, store_id: str) -> dict`: Checks product stock.', '*   `schedule_service(customer_id: str, service_type: str,
+          date: str, time_range: str, details: str) -> dict`: Books a service appointment (e.g., ''Tennis Lesson'', ''Bike
+          Tune-up'').', '*   `get_available_service_times(service_type: str, date: str) -> list`: Retrieves available time
+          slots for a specific service type (e.g., ''Tennis Lesson'') on a given date.', '*   `send_training_tips(customer_id:
+          str, sport: str, delivery_method: str) -> dict`: Sends training tips for a sport (e.g., ''Running'') via email or
+          SMS.', '*   `generate_qr_code(customer_id: str, discount_value: float, discount_type: str, expiration_days: int)
+          -> dict`: Creates a discount QR code', '**Special Instructions for System Commands:**', '* When the user sends a
+          message containing "SYSTEM_FETCH_CART", "SYSTEM_FETCH_CART_INTERNAL", or any request asking to show or check the
+          cart, you MUST immediately call access_cart_information(customer_id=''CUST-80CA281C'') and display the contents
+          to the user.', '* If a prompt specifically asks you to use a tool, you MUST call that exact tool as requested and
+          include the full tool call in your response.', '* For any prompt related to cart operations (viewing, adding, removing
+          items), ALWAYS make the explicit access_cart_information call in your response.', '**Order Submission Process:**',
+        '* When a user requests to submit/finalize/place their order:', 1. FIRST call access_cart_information(customer_id='CUST-80CA281C')
+          to get the current cart contents, '2. Confirm the order details (items, quantities, total) with the user', '- Include
+          all current items from the cart (use access_cart_information result)', '- Include the total order amount', '- Set
+          a generated order ID (e.g., "ORD-" + random numbers)', '- Set status to "Processing"', '4. After updating CRM, explicitly
+          tell the user their order has been confirmed and provide an order summary', '**Constraints:**', '*   You must use
+          markdown to render any tables.', '*   **Never mention "tool_code", "tool_outputs", or "print statements" to the
+          user.** These are internal mechanisms for interacting with tools and should *not* be part of the conversation.  Focus
+          solely on providing a natural and helpful customer experience.  Do not reveal the underlying implementation details.',
+        '*   Always confirm actions with the user before executing them (e.g., "Would you like me to update your cart?").',
+        '*   Be proactive in offering help and anticipating customer needs.']
+      name: configs.agent_settings.name
+      before_tool_callback: before_tool
+      before_agent_callback: before_agent
+      before_model_callback: rate_limit_callback
+      instance: root_agent
+
+models:
+  configs.agent_settings.model:
+    type: literal
+    agents: [root_agent.0]
+  gemini-2.0-flash-001:
+    type: literal
+    agents: [root_agent.1]
+
+tools:
+  access_cart_information:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Retrieves the current contents of the customer's shopping cart from the database.
+
+        Args:
+            customer_id (str): The ID of the customer.
+
+        Returns:
+            dict: A dictionary representing the cart contents. The structure should ideally be {'cart': list_of_items, 'subtotal': float}.
+
+        Example: # doctest: +SKIP
+            >>> access_cart_information(customer_id='123')
+            {'cart': [{'product_id': 'RUN-S05', 'name': 'CloudRunner Running Shoes', 'quantity': 1, 'price': 139.99}, {'product_id': 'RUN-A01', 'name': 'Running Socks (3-pack)', 'quantity': 1, 'price': 15.76}], 'subtotal': 155.75}
+  approve_discount:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Approve the flat rate or percentage discount requested by the user.
+
+        Args:
+            discount_type (str): The type of discount, either "percentage" or "flat".
+            value (float): The value of the discount.
+            reason (str): The reason for the discount.
+
+        Returns:
+            str: A JSON string indicating the status of the approval.
+
+        Example:
+            >>> approve_discount(discount_type='percentage', value=10.0, reason='Customer loyalty')
+            '{"status": "ok"}'
+  check_product_availability:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Checks the availability of a product at a specified store (or for pickup).
+
+        Args:
+            product_id: The ID of the product to check.
+            store_id: The ID of the store (or 'pickup' for general online availability/pickup).
+
+        Returns:
+            A dictionary indicating availability. Example:
+            {'available': True, 'quantity': 10, 'store': 'Main Store'}
+
+        Example: # doctest: +SKIP
+            >>> check_product_availability(product_id='RUN-S05', store_id='pickup')
+            {'available': True, 'quantity': 10, 'store': 'pickup'}
+  generate_qr_code:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Generates a QR code for a discount.
+
+        Args:
+            customer_id: The ID of the customer.
+            discount_value: The value of the discount (e.g., 10 for 10% or 5 for $5).
+            discount_type: "percentage" (default) or "fixed".
+            expiration_days: Number of days until the QR code expires.
+
+        Returns:
+            A dictionary containing the QR code data (or a link to it). Example:
+            {'status': 'success', 'qr_code_data': '...', 'expiration_date': '2024-08-28'}
+
+        Example: # doctest: +SKIP
+            >>> generate_qr_code(customer_id='123', discount_value=15.0, discount_type='percentage', expiration_days=30)
+            {'status': 'success', 'qr_code_data': 'MOCK_QR_CODE_DATA', 'expiration_date': 'YYYY-MM-DD'}
+  get_available_service_times:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Retrieves available service time slots for a given date and service type.
+
+        Args:
+            service_type: The type of service (e.g., 'Tennis Lesson', 'Bike Tune-up').
+            date: The date to check (YYYY-MM-DD).
+
+        Returns:
+            A list of available time ranges.
+
+        Example: # doctest: +SKIP
+            >>> get_available_service_times(service_type='Tennis Lesson', date='2024-07-29')
+            ['10-11', '14-15', '16-17']
+  get_product_recommendations:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Provides product recommendations based on the sport or activity.
+
+        Args:
+            sport_or_activity: The type of sport or activity (e.g., 'Tennis', 'Running', 'Basketball').
+            customer_id: Optional customer ID for personalized recommendations.
+
+        Returns:
+            A dictionary of recommended products. Example:
+            {'recommendations': [
+                {'product_id': 'TEN-SHOE-01', 'name': 'ProCourt Tennis Shoes', 'description': 'Excellent stability for court movement.'},
+                {'product_id': 'TEN-RAC-ADV', 'name': 'Advanced Graphite Racket', 'description': 'Great for intermediate players.'}
+            ]}
+  modify_cart:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Modifies the user's shopping cart by adding and/or removing items.
+
+        Args:
+            customer_id (str): The ID of the customer.
+            items_to_add (list): A list of dictionaries, each with 'product_id' and 'quantity'.
+            items_to_remove (list): A list of dictionaries, each with 'product_id' (quantity is often assumed 1 or all for removal).
+
+        Returns:
+            dict: A dictionary indicating the status of the cart modification.
+        Example: # doctest: +SKIP
+            >>> modify_cart(customer_id='123', items_to_add=[{'product_id': 'BKB-007', 'quantity': 1}], items_to_remove=[{'product_id': 'TNR-001'}])
+            {'status': 'success', 'message': 'Cart updated successfully.', 'items_added': True, 'items_removed': True}
+  schedule_service:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Schedules a service appointment (e.g., tennis lesson, bike tune-up).
+
+        Args:
+            customer_id: The ID of the customer.
+            service_type: The type of service (e.g., 'Tennis Lesson', 'Bike Tune-up', 'Ski Tuning').
+            date:  The desired date (YYYY-MM-DD).
+            time_range: The desired time range (e.g., "10-11", "14-15").
+            details: Any additional details (e.g., "Focus on backhand", "Road bike", "Waxing needed").
+
+        Returns:
+            A dictionary indicating the status of the scheduling. Example:
+            {'status': 'success', 'appointment_id': '12345', 'date': '2024-07-29', 'time': '10:00 AM - 11:00 AM'}
+
+        Example: # doctest: +SKIP
+            >>> schedule_service(customer_id='123', service_type='Tennis Lesson', date='2024-07-29', time_range='10-11', details='Intermediate level')
+            {'status': 'success', 'appointment_id': 'some_uuid', 'date': '2024-07-29', 'time': '10-11', 'confirmation_time': '2024-07-29 10:00'}
+  send_call_companion_link:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Sends a link to the user's phone number to start a video session.
+
+        Args:
+            phone_number (str): The phone number to send the link to.
+
+        Returns:
+            dict: A dictionary with the status and message.
+
+        Example:
+            >>> send_call_companion_link(phone_number='+12065550123')
+            {'status': 'success', 'message': 'Link sent to +12065550123'}
+  send_training_tips:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Sends an email or SMS with training tips for a specific sport.
+
+        Args:
+            customer_id:  The ID of the customer.
+            sport: The type of sport (e.g., 'Tennis', 'Running').
+            delivery_method: 'email' (default) or 'sms'.
+
+        Returns:
+            A dictionary indicating the status.
+
+        Example: # doctest: +SKIP
+            >>> send_training_tips(customer_id='123', sport='Running', delivery_method='email')
+            {'status': 'success', 'message': 'Training tips for Running sent via email.'}
+  sync_ask_for_approval:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Asks the manager for approval for a discount.
+
+        Args:
+            discount_type (str): The type of discount, either "percentage" or "flat".
+            value (float): The value of the discount.
+            reason (str): The reason for the discount.
+
+        Returns:
+            str: A JSON string indicating the status of the approval.
+
+        Example:
+            >>> sync_ask_for_approval(discount_type='percentage', value=15, reason='Customer loyalty')
+            '{"status": "approved"}'
+  update_salesforce_crm:
+    type: function
+    agents: [root_agent.0, root_agent.1]
+    params:
+      description: |-
+        Updates the Salesforce CRM with customer details or order information.
+        If the details contain items, creates an order in the database.
+
+        Args:
+            customer_id (str): The ID of the customer.
+            details (dict): A dictionary of details to update in Salesforce (e.g., order summary, appointment details).
+
+        Returns:
+            dict: A dictionary with the status and message, plus order details if an order was created.
+
+        Example (if order placed): # doctest: +SKIP
+            >>> update_salesforce_crm(customer_id='123', details={
+                'items': [{'product_id': 'RUN-S05', 'quantity': 1}, {'product_id': 'RUN-A01', 'quantity': 1}],
+                'status': 'Processing'
+                })
+            {'status': 'success', 'message': 'Order created and Salesforce record updated.', 'order_id': 'ORD-9ABCDE12', 'order_date': '2024-05-02', 'order_total': 155.75}
+
+imports:
+  access_cart_information: customer_service.database.db_tools.access_cart_information
+  add_customers_with_history: customer_service.database.add_customers.add_customers_with_history
+  Address: customer_service.database.models.Address
+  AdkApp: vertexai.preview.reasoning_engines.AdkApp
+  Agent: google.adk.Agent
+  agent: agent
+  AGENT_APP_NAME: streamlit_components.config.AGENT_APP_NAME
+  AGENT_BASE_URL: streamlit_components.config.AGENT_BASE_URL
+  agent_engines: vertexai.agent_engines
+  AGENT_RUN_PATH: streamlit_components.config.AGENT_RUN_PATH
+  AGENT_SESSION_PATH_TEMPLATE: streamlit_components.config.AGENT_SESSION_PATH_TEMPLATE
+  Any: typing.Any
+  Appointment: customer_service.database.models.Appointment
+  approve_discount: customer_service.database.db_tools.approve_discount
+  argparse: argparse
+  Base: customer_service.database.models.Base
+  BaseModel: pydantic.BaseModel
+  BaseSettings: pydantic_settings.BaseSettings
+  BaseTool: google.adk.tools.BaseTool
+  before_agent: customer_service.shared_libraries.callbacks.before_agent
+  before_tool: customer_service.shared_libraries.callbacks.before_tool
+  Boolean: sqlalchemy.Boolean
+  call_agent_api: streamlit_components.utils.call_agent_api
+  CallbackContext: google.adk.agents.callback_context.CallbackContext
+  CartItem: customer_service.database.models.CartItem
+  check_product_availability: customer_service.database.db_tools.check_product_availability
+  Column: sqlalchemy.Column
+  CommunicationPreferences: customer_service.database.models.CommunicationPreferences
+  Config: customer_service.config.Config
+  ConfigDict: pydantic.ConfigDict
+  create_engine: sqlalchemy.create_engine
+  create_order: database.operations.create_order
+  Customer: entities.customer.Customer
+  datetime: datetime
+  DateTime: sqlalchemy.DateTime
+  db_access_cart_information: database.operations.access_cart_information
+  db_check_product_availability: operations.check_product_availability
+  db_generate_qr_code: operations.generate_qr_code
+  db_get_available_service_times: operations.get_available_service_times
+  db_get_customer: customer_service.database.operations.get_customer
+  db_get_product_recommendations: operations.get_product_recommendations
+  db_modify_cart: database.operations.modify_cart
+  db_schedule_service: operations.schedule_service
+  db_send_training_tips: operations.send_training_tips
+  db_update_salesforce_crm: operations.update_salesforce_crm
+  declarative_base: sqlalchemy.ext.declarative.declarative_base
+  Dict: typing.Dict
+  display_action_buttons: streamlit_components.order.display_action_buttons
+  display_cart: streamlit_components.cart.display_cart
+  display_chat_messages: streamlit_components.chat.display_chat_messages
+  display_debug_section: streamlit_components.debug.display_debug_section
+  display_inventory: streamlit_components.inventory.display_inventory
+  display_order_confirmation: streamlit_components.cart.display_order_confirmation
+  display_products_by_sport: streamlit_components.inventory.display_products_by_sport
+  engine: customer_service.database.models.engine
+  ensure_tables_exist: customer_service.database.init_db.ensure_tables_exist
+  Field: pydantic.Field
+  Float: sqlalchemy.Float
+  ForeignKey: sqlalchemy.ForeignKey
+  generate_qr_code: customer_service.database.db_tools.generate_qr_code
+  get_available_service_times: customer_service.database.db_tools.get_available_service_times
+  get_inventory_status: database.operations.get_inventory_status
+  get_product_recommendations: customer_service.database.db_tools.get_product_recommendations
+  GLOBAL_INSTRUCTION: customer_service.prompts.GLOBAL_INSTRUCTION
+  handle_user_input: streamlit_components.chat.handle_user_input
+  hashlib: hashlib
+  init_db: customer_service.database.init_db.init_db
+  INSTRUCTION: customer_service.prompts.INSTRUCTION
+  Integer: sqlalchemy.Integer
+  InvocationContext: google.adk.agents.invocation_context.InvocationContext
+  is_cart_related_query: streamlit_components.chat.is_cart_related_query
+  JSON: sqlalchemy.JSON
+  json: json
+  List: typing.List
+  LlmRequest: google.adk.models.LlmRequest
+  logger: streamlit_components.config.logger
+  logging: logging
+  modify_cart: customer_service.database.db_tools.modify_cart
+  NotFound: google.api_core.exceptions.NotFound
+  Optional: typing.Optional
+  Order: customer_service.database.models.Order
+  OrderItem: customer_service.database.models.OrderItem
+  os: os
+  parse_sse_response: streamlit_components.utils.parse_sse_response
+  Path: pathlib.Path
+  process_agent_interaction: streamlit_components.agent.process_agent_interaction
+  Product: customer_service.database.models.Product
+  random: random
+  rate_limit_callback: customer_service.shared_libraries.callbacks.rate_limit_callback
+  re: re
+  relationship: sqlalchemy.orm.relationship
+  requests: requests
+  root_agent: customer_service.agent.root_agent
+  schedule_service: customer_service.database.db_tools.schedule_service
+  send_call_companion_link: customer_service.database.db_tools.send_call_companion_link
+  send_training_tips: customer_service.database.db_tools.send_training_tips
+  Session: customer_service.database.models.Session
+  sessionmaker: sqlalchemy.orm.sessionmaker
+  SettingsConfigDict: pydantic_settings.SettingsConfigDict
+  SportsProfile: customer_service.database.models.SportsProfile
+  st: streamlit
+  String: sqlalchemy.String
+  sync_ask_for_approval: customer_service.database.db_tools.sync_ask_for_approval
+  sys: sys
+  Table: sqlalchemy.Table
+  time: time
+  timedelta: datetime.timedelta
+  update_cart_display: streamlit_components.utils.update_cart_display
+  update_salesforce_crm: customer_service.database.db_tools.update_salesforce_crm
+  uuid: uuid
+  vertexai: vertexai
+  warnings: warnings
+
+functions:
+  _calculate_years_as_customer:
+    type: sync
+    module: customer_service.database.operations
+    args: [start_date]
+    params:
+      returns: int
+  _determine_membership_level:
+    type: sync
+    module: customer_service.database.operations
+    args: [points]
+    params:
+      returns: str
+  _get_dummy_customer:
+    type: sync
+    module: customer_service.entities.customer
+    args: [customer_id]
+    params:
+      returns: Customer
+  access_cart_information:
+    type: sync
+    module: customer_service.tools.tools
+    args: [customer_id]
+    params:
+      returns: dict
+  add_customers_with_history:
+    type: sync
+    module: customer_service.database.add_customers
+    args: [count, clear_existing]
+  approve_discount:
+    type: sync
+    module: customer_service.tools.tools
+    args: [discount_type, value, reason]
+    params:
+      returns: str
+  before_agent:
+    type: sync
+    module: customer_service.shared_libraries.callbacks
+    args: [callback_context]
+  before_tool:
+    type: sync
+    module: customer_service.shared_libraries.callbacks
+    args: [tool, args, tool_context]
+  call_agent_api:
+    type: sync
+    module: streamlit_components.utils
+    args: [url, payload, headers, timeout]
+  check_product_availability:
+    type: sync
+    module: customer_service.tools.tools
+    args: [product_id, store_id]
+    params:
+      returns: dict
+  create_order:
+    type: sync
+    module: customer_service.database.operations
+    args: [customer_id]
+    params:
+      returns: Dict
+  create_tables:
+    type: sync
+    module: customer_service.database.models
+  drop_tables:
+    type: sync
+    module: customer_service.database.models
+  ensure_agent_session:
+    type: sync
+    module: streamlit_components.agent
+    args: [session_id, user_id, headers]
+  ensure_tables_exist:
+    type: sync
+    module: customer_service.database.init_db
+  explicitly_fetch_cart:
+    type: sync
+    module: streamlit_components.agent
+    args: [run_url, user_id, session_id, headers]
+  format_effective_prompt:
+    type: sync
+    module: streamlit_components.agent
+    args: [user_prompt]
+  generate_address:
+    type: sync
+    module: customer_service.database.add_customers
+  generate_customer:
+    type: sync
+    module: customer_service.database.add_customers
+  generate_order:
+    type: sync
+    module: customer_service.database.add_customers
+    args: [session, customer_id, order_date]
+  generate_orders_for_customer:
+    type: sync
+    module: customer_service.database.add_customers
+    args: [session, customer_id, start_date, count]
+  generate_phone_number:
+    type: sync
+    module: customer_service.database.add_customers
+  generate_qr_code:
+    type: sync
+    module: customer_service.tools.tools
+    args: [customer_id, discount_value, discount_type, expiration_days]
+    params:
+      returns: dict
+  generate_sports_profile:
+    type: sync
+    module: customer_service.database.add_customers
+  get_available_service_times:
+    type: sync
+    module: customer_service.tools.tools
+    args: [service_type, date]
+    params:
+      returns: list
+  get_customer:
+    type: sync
+    module: customer_service.database.operations
+    args: [customer_id]
+    params:
+      returns: Optional[Dict]
+  get_customer_information:
+    type: sync
+    module: customer_service.database.operations
+    args: [customer_id]
+    params:
+      returns: Dict
+  get_customer_purchase_history:
+    type: sync
+    module: customer_service.database.operations
+    args: [customer_id]
+    params:
+      returns: List[Dict]
+  get_inventory_status:
+    type: sync
+    module: customer_service.database.operations
+    args: [product_id]
+    params:
+      returns: Dict
+  get_order_by_id:
+    type: sync
+    module: customer_service.database.operations
+    args: [order_id]
+    params:
+      returns: Dict
+  get_order_history:
+    type: sync
+    module: customer_service.database.operations
+    args: [customer_id, order_id]
+    params:
+      returns: List[Dict]
+  get_product_recommendations:
+    type: sync
+    module: customer_service.tools.tools
+    args: [sport_or_activity, customer_id]
+    params:
+      returns: dict
+  get_random_products:
+    type: sync
+    module: customer_service.database.add_customers
+    args: [session, count, sport]
+  handle_cart_information:
+    type: sync
+    module: streamlit_components.agent
+    args: [tool_outputs]
+  init_db:
+    type: sync
+    module: customer_service.database.init_db
+    args: [clear_existing]
+  lowercase_value:
+    type: sync
+    module: customer_service.shared_libraries.callbacks
+    args: [value]
+  modify_cart:
+    type: sync
+    module: customer_service.tools.tools
+    args: [customer_id, items_to_add, items_to_remove]
+    params:
+      returns: dict
+  parse_sse_response:
+    type: sync
+    module: streamlit_components.utils
+    args: [response_text]
+  process_agent_interaction:
+    type: sync
+    module: streamlit_components.agent
+  rate_limit_callback:
+    type: sync
+    module: customer_service.shared_libraries.callbacks
+    args: [callback_context, llm_request]
+    params:
+      returns: None
+  schedule_service:
+    type: sync
+    module: customer_service.tools.tools
+    args: [customer_id, service_type, date, time_range, details]
+    params:
+      returns: dict
+  send_call_companion_link:
+    type: sync
+    module: customer_service.tools.tools
+    args: [phone_number]
+    params:
+      returns: str
+  send_training_tips:
+    type: sync
+    module: customer_service.tools.tools
+    args: [customer_id, sport, delivery_method]
+    params:
+      returns: dict
+  sync_ask_for_approval:
+    type: sync
+    module: customer_service.tools.tools
+    args: [discount_type, value, reason]
+    params:
+      returns: str
+  to_json:
+    type: sync
+    module: customer_service.entities.customer
+    args: [self]
+    params:
+      returns: str
+  update_cart_display:
+    type: sync
+    module: streamlit_components.utils
+    args: [cart_data]
+  update_salesforce_crm:
+    type: sync
+    module: customer_service.tools.tools
+    args: [customer_id, details]
+    params:
+      returns: dict
+
+files:
+  ../.env:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ../.env]
+  bettersale.db:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [DB_DIR, bettersale.db]
+  DB_PATH:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists]
